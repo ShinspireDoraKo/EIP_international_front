@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JoinTime (DEV)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 重置基本樣式 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang SC", "Microsoft JhengHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 頂部導覽列 (Header) */
+        .header {
+            height: 60px;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-toggle {
+            color: #8c939d;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .header-title {
+            font-size: 22px;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* 搜尋框 */
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box input {
+            padding: 8px 35px 8px 15px;
+            border: 1px solid #e4e7ed;
+            border-radius: 20px;
+            background-color: #f5f7fa;
+            color: #606266;
+            outline: none;
+            width: 200px;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 12px;
+            color: #a8abb2;
+        }
+
+        /* 語系下拉選單 */
+        .lang-select {
+            padding: 6px 25px 6px 10px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background-color: #fff;
+            color: #606266;
+            font-size: 14px;
+            appearance: none;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* 通知與使用者 */
+        .notification {
+            color: #8c939d;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+
+        .user-name {
+            color: #2c3e50;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* 主要內容區域 */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* 側邊欄 (Sidebar) */
+        .sidebar {
+            width: 240px;
+            background-color: #ffffff;
+            border-right: 1px solid #e6e6e6;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #f9f9f9;
+            cursor: pointer;
+            color: #303133;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background-color: #f4f6f8;
+            color: #1890ff;
+        }
+
+        .menu-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-item-left i {
+            color: #909399;
+            font-size: 14px;
+            width: 16px;
+            text-align: center;
+        }
+
+        .menu-item:hover .menu-item-left i, .menu-item.active .menu-item-left i {
+            color: #1890ff;
+        }
+
+        .menu-item-right i {
+            color: #c0c4cc;
+            font-size: 12px;
+            transition: transform 0.25s;
+        }
+
+        .menu-item-right i.open {
+            transform: rotate(-90deg);
+        }
+
+        /* 子選單 */
+        .submenu {
+            display: none;
+            background-color: #f9f9f9;
+        }
+
+        .submenu.open {
+            display: block;
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 20px 13px 44px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            color: #606266;
+            font-size: 13px;
+        }
+
+        .submenu-item i {
+            color: #b0b5be;
+            font-size: 13px;
+            width: 16px;
+            text-align: center;
+        }
+
+        .submenu-item:hover {
+            background-color: #edf3fc;
+            color: #1890ff;
+        }
+
+        .submenu-item:hover i {
+            color: #1890ff;
+        }
+
+        /* 內容區塊 (Content) */
+        .content {
+            flex: 1;
+            padding: 20px;
+            background-color: #eef1f6;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* 頂部藍色條 */
+        .top-banner {
+            height: 20px;
+            background-color: #3fb0ff;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        /* 儀表板網格 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+        }
+
+        /* 卡片共用樣式 */
+        .card {
+            background-color: #fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .see-more {
+            font-size: 12px;
+            color: #909399;
+            text-decoration: none;
+        }
+
+        /* 左側大圖輪播區 */
+        .carousel-card {
+            padding: 10px;
+            height: 400px;
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 4px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #2c3e50, #000000); /* 佔位背景 */
+        }
+
+        .carousel-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.8;
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px;
+        }
+        .carousel-arrow.left { left: 10px; }
+        .carousel-arrow.right { right: 10px; }
+
+        .carousel-dots {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+        }
+        .dot.active { background-color: #1890ff; width: 12px; border-radius: 6px; }
+
+        /* 右側 - 活動公告 */
+        .announcement-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ebeef5;
+            padding-bottom: 15px;
+        }
+
+        .tab {
+            font-size: 14px;
+            color: #606266;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background-color: #3fb0ff;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+
+        .announcement-list {
+            width: 100%;
+            font-size: 13px;
+        }
+
+        .announcement-list-header {
+            display: grid;
+            grid-template-columns: 80px 1fr 80px 90px;
+            color: #909399;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .announcement-item {
+            display: grid;
+            grid-template-columns: 80px 1fr 80px 90px;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #ebeef5;
+            color: #606266;
+        }
+
+        .tag-pill {
+            background-color: #6a7a8c;
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-align: center;
+            display: inline-block;
+            width: 70px;
+        }
+
+        /* 右側 - 新進行事曆 */
+        .calendar-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed #ebeef5;
+            font-size: 13px;
+            color: #606266;
+        }
+        .calendar-item:last-child {
+            border-bottom: none;
+        }
+
+        /* 頁面切換 */
+        .page { display: none; }
+        .page.active { display: flex; flex-direction: column; gap: 15px; }
+
+        /* 集團公告 - 麵包屑 */
+        .breadcrumb {
+            font-size: 13px;
+            color: #909399;
+            margin-bottom: 2px;
+        }
+        .breadcrumb span { color: #303133; font-weight: 600; }
+
+        /* 集團公告 - 查詢區 */
+        .search-panel {
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 20px 24px;
+        }
+        .search-panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #303133;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ebeef5;
+        }
+        .search-fields {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .search-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .search-field label {
+            font-size: 13px;
+            color: #606266;
+        }
+        .search-field input,
+        .search-field select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #303133;
+            outline: none;
+            width: 220px;
+            background: #fff;
+        }
+        .search-field input:focus,
+        .search-field select:focus {
+            border-color: #3fb0ff;
+        }
+        .btn-search {
+            padding: 8px 24px;
+            background-color: #3fb0ff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+        }
+        .btn-search:hover { background-color: #2aa0ef; }
+        .btn-reset {
+            padding: 8px 20px;
+            background-color: #fff;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            height: 36px;
+        }
+        .btn-reset:hover { background-color: #f5f7fa; }
+
+        /* 集團公告 - 列表區 */
+        .list-panel {
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 20px 24px;
+        }
+        .list-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ebeef5;
+        }
+        .list-panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #303133;
+        }
+        .list-count {
+            font-size: 13px;
+            color: #909399;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .data-table thead tr {
+            background-color: #f5f7fa;
+        }
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            color: #909399;
+            font-weight: 500;
+            border-bottom: 1px solid #ebeef5;
+            white-space: nowrap;
+        }
+        .data-table td {
+            padding: 13px 16px;
+            color: #606266;
+            border-bottom: 1px solid #f2f3f5;
+            vertical-align: middle;
+        }
+        .data-table tbody tr:hover { background-color: #f9fbff; }
+        .table-title-link {
+            color: #303133;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .table-title-link:hover { color: #3fb0ff; text-decoration: underline; }
+        .no-data {
+            text-align: center;
+            padding: 40px 0;
+            color: #c0c4cc;
+            font-size: 14px;
+        }
+
+        /* ===== 集團行事曆 ===== */
+        .cal-panel {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+            padding: 24px;
+            flex: 1;
+        }
+
+        .cal-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .cal-month-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cal-month-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a2e;
+            min-width: 120px;
+        }
+
+        .cal-nav-btn {
+            background: #f0f2f5;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #606266;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .cal-nav-btn:hover { background: #dde1e7; }
+
+        .cal-today-btn {
+            padding: 6px 16px;
+            background: #fff;
+            border: 1px solid #dcdfe6;
+            border-radius: 16px;
+            font-size: 13px;
+            color: #606266;
+            cursor: pointer;
+        }
+        .cal-today-btn:hover { background: #f5f7fa; }
+
+        .cal-view-switcher {
+            display: flex;
+            border: 1px solid #dcdfe6;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .cal-view-btn {
+            padding: 5px 14px;
+            font-size: 13px;
+            color: #606266;
+            cursor: pointer;
+            background: #fff;
+            border: none;
+            outline: none;
+            transition: background 0.2s, color 0.2s;
+        }
+        .cal-view-btn:hover { background: #f5f7fa; }
+        .cal-view-btn.active { background: #3fb0ff; color: #fff; }
+
+        .cal-grid.view-month { grid-template-columns: repeat(7, 1fr); }
+        .cal-grid.view-day   { display: block; border: none; }
+
+        .cal-month-cell {
+            min-height: 110px;
+            padding: 6px 8px;
+            border-right: 1px solid #ebeef5;
+            border-bottom: 1px solid #ebeef5;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .cal-month-cell.other-month { background: #fafafa; }
+        .cal-month-date {
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 2px;
+        }
+        .cal-month-date.today-date { background: #1890ff; color: #fff; }
+        .cal-month-date.gray-date  { color: #c0c4cc; }
+        .cal-month-event {
+            border-radius: 3px;
+            padding: 2px 5px;
+            font-size: 11px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .cal-month-event.group   { background: #fff8e8; color: #c87d00; }
+        .cal-month-event.taipei  { background: #e8f4ff; color: #303133; }
+        .cal-month-event.germany { background: #e8f5e9; color: #2e7d32; }
+        .cal-month-event.india   { background: #fff3e0; color: #bf360c; }
+        .cal-month-event.usa     { background: #f3e5f5; color: #6a1b9a; }
+
+        .cal-day-view {
+            border: 1px solid #ebeef5;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .cal-day-view-header {
+            background: #fafafa;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #303133;
+            border-bottom: 1px solid #ebeef5;
+            text-align: center;
+        }
+        .cal-day-view-header.today-header { color: #1890ff; }
+        .cal-hour-row {
+            display: flex;
+            border-bottom: 1px solid #f2f3f5;
+            min-height: 48px;
+        }
+        .cal-hour-row:last-child { border-bottom: none; }
+        .cal-hour-label {
+            width: 64px;
+            min-width: 64px;
+            padding: 8px 10px 0 0;
+            font-size: 12px;
+            color: #bbb;
+            text-align: right;
+            border-right: 1px solid #ebeef5;
+        }
+        .cal-hour-events {
+            flex: 1;
+            padding: 4px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .cal-day-event {
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .cal-day-event.group   { background: #fff8e8; border-left: 3px solid #e4a820; color: #c87d00; }
+        .cal-day-event.taipei  { background: #e8f4ff; border-left: 3px solid #3fb0ff; color: #303133; }
+        .cal-day-event.germany { background: #e8f5e9; border-left: 3px solid #4caf50; color: #2e7d32; }
+        .cal-day-event.india   { background: #fff3e0; border-left: 3px solid #ff7043; color: #bf360c; }
+        .cal-day-event.usa     { background: #f3e5f5; border-left: 3px solid #9c27b0; color: #6a1b9a; }
+
+        .cal-group-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cal-filter-tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 13px;
+            border: 1.5px solid #dcdfe6;
+            border-radius: 20px;
+            cursor: pointer;
+            user-select: none;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+
+        .cal-filter-tag:has(input:checked) {
+            border-color: var(--clr);
+        }
+
+        .cal-filter-tag input[type=checkbox] {
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+            accent-color: var(--clr, #3fb0ff);
+        }
+
+        .cal-filter-tag span {
+            font-size: 12px;
+            color: #aaa;
+            font-weight: 500;
+            transition: color 0.2s;
+            white-space: nowrap;
+        }
+
+        .cal-filter-tag:has(input:checked) span {
+            color: var(--clr);
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            border-left: 1px solid #ebeef5;
+            border-top: 1px solid #ebeef5;
+        }
+
+        .cal-day-header {
+            padding: 10px 12px;
+            text-align: center;
+            font-size: 13px;
+            color: #909399;
+            border-right: 1px solid #ebeef5;
+            border-bottom: 1px solid #ebeef5;
+            background: #fafafa;
+        }
+
+        .cal-day-header.today {
+            font-weight: 700;
+            color: #1890ff;
+        }
+
+        .cal-day-col {
+            min-height: 320px;
+            padding: 10px 8px;
+            border-right: 1px solid #ebeef5;
+            border-bottom: 1px solid #ebeef5;
+            vertical-align: top;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cal-event {
+            border-radius: 5px;
+            padding: 8px 10px;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        /* 集團 */
+        .cal-event.group   { background: #fff8e8; border-left: 3px solid #e4a820; }
+        .cal-event.group .cal-event-time,
+        .cal-event.group .cal-event-title { color: #c87d00; }
+        .cal-event.group .cal-event-sub   { color: #e4a820; font-size: 11px; margin-top: 2px; }
+
+        /* 台北分公司 */
+        .cal-event.taipei  { background: #e8f4ff; border-left: 3px solid #3fb0ff; }
+        .cal-event.taipei .cal-event-time,
+        .cal-event.taipei .cal-event-title { color: #303133; }
+        .cal-event.taipei .cal-event-sub   { color: #3fb0ff; font-size: 11px; margin-top: 2px; }
+
+        /* 德國分公司 */
+        .cal-event.germany { background: #e8f5e9; border-left: 3px solid #4caf50; }
+        .cal-event.germany .cal-event-time,
+        .cal-event.germany .cal-event-title { color: #2e7d32; }
+        .cal-event.germany .cal-event-sub   { color: #4caf50; font-size: 11px; margin-top: 2px; }
+
+        /* 印度分公司 */
+        .cal-event.india   { background: #fff3e0; border-left: 3px solid #ff7043; }
+        .cal-event.india .cal-event-time,
+        .cal-event.india .cal-event-title { color: #bf360c; }
+        .cal-event.india .cal-event-sub   { color: #ff7043; font-size: 11px; margin-top: 2px; }
+
+        /* 美國分公司 */
+        .cal-event.usa     { background: #f3e5f5; border-left: 3px solid #9c27b0; }
+        .cal-event.usa .cal-event-time,
+        .cal-event.usa .cal-event-title { color: #6a1b9a; }
+        .cal-event.usa .cal-event-sub   { color: #9c27b0; font-size: 11px; margin-top: 2px; }
+
+        .cal-event-time  { font-weight: 600; }
+        .cal-event-title { font-weight: 500; }
+
+        /* ===== 通訊錄 ===== */
+        .contact-search-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px 20px;
+        }
+
+        .contact-search-grid .search-field input,
+        .contact-search-grid .search-field select {
+            width: 100%;
+        }
+
+        .contact-search-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .contact-table-wrap {
+            overflow-x: auto;
+        }
+
+        .contact-table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .contact-table thead tr {
+            background-color: #f5f7fa;
+        }
+
+        .contact-table th {
+            padding: 11px 12px;
+            text-align: left;
+            color: #909399;
+            font-weight: 500;
+            border-bottom: 1px solid #ebeef5;
+            white-space: nowrap;
+        }
+
+        .contact-table td {
+            padding: 11px 12px;
+            color: #606266;
+            border-bottom: 1px solid #f2f3f5;
+            white-space: nowrap;
+        }
+
+        .contact-table tbody tr:hover { background-color: #f9fbff; }
+
+        .gender-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .gender-tag.male   { background: #e8f4ff; color: #1890ff; }
+        .gender-tag.female { background: #fff0f6; color: #eb2f96; }
+
+        .contact-email {
+            color: #3fb0ff;
+            text-decoration: none;
+        }
+        .contact-email:hover { text-decoration: underline; }
+
+        /* ===== 通訊錄頁簽 ===== */
+        .ct-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid #e4e7ed;
+            margin-bottom: 0;
+        }
+
+        .ct-tab {
+            padding: 10px 28px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #606266;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            background: #f5f7fa;
+            margin-bottom: -2px;
+            transition: color 0.2s, background 0.2s;
+            user-select: none;
+        }
+
+        .ct-tab:hover { color: #3fb0ff; background: #edf3fc; }
+
+        .ct-tab.active {
+            color: #3fb0ff;
+            background: #fff;
+            border-color: #e4e7ed;
+            border-bottom-color: #fff;
+            font-weight: 600;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <i class="fas fa-bars menu-toggle"></i>
+            <h1 class="header-title">JoinTime (DEV)</h1>
+        </div>
+        <div class="header-right">
+            <div class="search-box">
+                <input type="text" placeholder="請輸入關鍵字">
+                <i class="fas fa-search"></i>
+            </div>
+            <select class="lang-select">
+                <option value="zh-TW">繁體中...</option>
+            </select>
+            <i class="fas fa-bell notification"></i>
+            <span class="user-name">Admin01</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="menu-item" onclick="toggleSubmenu('submenu-global')">
+                <div class="menu-item-left"><i class="fas fa-globe"></i> 全球資訊</div>
+                <div class="menu-item-right"><i class="fas fa-angle-left" id="arrow-global"></i></div>
+            </div>
+            <div class="submenu" id="submenu-global">
+                <div class="submenu-item" onclick="showPage('page-group-announce', this)"><i class="fas fa-bullhorn"></i> 集團公告</div>
+                <div class="submenu-item" onclick="showPage('page-group-calendar', this)"><i class="fas fa-calendar-alt"></i> 集團行事曆</div>
+                <div class="submenu-item" onclick="showPage('page-contact', this)"><i class="fas fa-address-book"></i> 通訊錄</div>
+            </div>
+            <div class="menu-item active">
+                <div class="menu-item-left"><i class="fas fa-bullhorn"></i> 公告</div>
+                <div class="menu-item-right"><i class="fas fa-angle-left"></i></div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-check-square"></i> 待辦事項2</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-clipboard-list"></i> 投票問卷</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-bullhorn"></i> 公告</div>
+                <div class="menu-item-right"><i class="fas fa-angle-left"></i></div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-calendar-alt"></i> 新進行事曆</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-users"></i> 會議管理</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-check-square"></i> 待辦事項</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-folder"></i> 0412檔案中心</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-calendar"></i> 行事曆</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-image"></i> 相簿</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-link"></i> 相關連結</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-folder-open"></i> 檔案中心</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-bell"></i> 必讀公告</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-box"></i> 物品領用</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-image"></i> 相簿0607</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-link"></i> 0609相關連結</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-folder"></i> 0148</div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-item-left"><i class="fas fa-file-alt"></i> 電子表單</div>
+                <div class="menu-item-right"><i class="fas fa-angle-left"></i></div>
+            </div>
+        </aside>
+
+        <main class="content">
+
+            <!-- ===== 首頁 Dashboard ===== -->
+            <div id="page-home" class="page active">
+            <div class="top-banner"></div>
+
+            <div class="dashboard-grid">
+                
+                <div class="left-column">
+                    <div class="card carousel-card">
+                        <div class="carousel-wrapper">
+                            <i class="fas fa-angle-left carousel-arrow left"></i>
+                            <i class="fas fa-angle-right carousel-arrow right"></i>
+                            <div class="carousel-dots">
+                                <span class="dot active"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-column">
+                    <div class="card" style="margin-bottom: 15px;">
+                        <div class="card-header">
+                            <h2 class="card-title">活動公告</h2>
+                            <a href="#" class="see-more">查看更多 &gt;</a>
+                        </div>
+                        <div class="announcement-tabs">
+                            <span class="tab active">所有公告</span>
+                            <span class="tab">部門公告</span>
+                        </div>
+                        <div class="announcement-list">
+                            <div class="announcement-list-header">
+                                <span>類別</span>
+                                <span>標題</span>
+                                <span>發佈單位</span>
+                                <span>公告時間</span>
+                            </div>
+                            <div class="announcement-item">
+                                <div><span class="tag-pill">人事公告</span></div>
+                                <div>微軟體工程師...</div>
+                                <div>資訊部</div>
+                                <div>2022-09-12</div>
+                            </div>
+                            <div style="border-bottom: 2px solid #e4e7ed; margin-top: 15px; width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">新進行事曆</h2>
+                            <a href="#" class="see-more">查看更多 &gt;</a>
+                        </div>
+                        <div class="calendar-list">
+                            <div class="calendar-item">
+                                <span>日期測試</span>
+                                <span>2023-07-13</span>
+                            </div>
+                            <div class="calendar-item">
+                                <span>adawd</span>
+                                <span>2025-01-14</span>
+                            </div>
+                            <div class="calendar-item">
+                                <span>0620借資源</span>
+                                <span>2023-06-20</span>
+                            </div>
+                            <div class="calendar-item">
+                                <span>0721</span>
+                                <span>2023-07-20</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            </div><!-- /page-home -->
+
+            <!-- ===== 集團公告 ===== -->
+            <div id="page-group-announce" class="page">
+
+                <div class="breadcrumb">全球資訊 / <span>集團公告</span></div>
+
+                <!-- 查詢區 -->
+                <div class="search-panel">
+                    <div class="search-panel-title"><i class="fas fa-search" style="margin-right:8px;color:#3fb0ff;"></i>查詢條件</div>
+                    <div class="search-fields">
+                        <div class="search-field">
+                            <label>關鍵字</label>
+                            <input type="text" id="q-keyword" placeholder="請輸入標題關鍵字">
+                        </div>
+                        <div class="search-field">
+                            <label>發布單位</label>
+                            <select id="q-unit">
+                                <option value="">全部</option>
+                                <option value="總部">總部</option>
+                                <option value="人事部">人事部</option>
+                                <option value="資訊部">資訊部</option>
+                                <option value="財務部">財務部</option>
+                                <option value="業務部">業務部</option>
+                            </select>
+                        </div>
+                        <button class="btn-search" onclick="searchAnnounce()"><i class="fas fa-search"></i> 查詢</button>
+                        <button class="btn-reset" onclick="resetSearch()">重置</button>
+                    </div>
+                </div>
+
+                <!-- 列表區 -->
+                <div class="list-panel">
+                    <div class="list-panel-header">
+                        <span class="list-panel-title"><i class="fas fa-list" style="margin-right:8px;color:#3fb0ff;"></i>公告列表</span>
+                        <span class="list-count" id="list-count">共 6 筆</span>
+                    </div>
+                    <table class="data-table" id="announce-table">
+                        <thead>
+                            <tr>
+                                <th>標題</th>
+                                <th>發布單位</th>
+                                <th>發布者</th>
+                                <th>公告時間</th>
+                            </tr>
+                        </thead>
+                        <tbody id="announce-tbody">
+                            <tr>
+                                <td><a class="table-title-link">2026年度集團員工旅遊方案公告</a></td>
+                                <td>總部</td>
+                                <td>王志明</td>
+                                <td>2026-03-10</td>
+                            </tr>
+                            <tr>
+                                <td><a class="table-title-link">集團人事升遷公告（Q1）</a></td>
+                                <td>人事部</td>
+                                <td>林美玲</td>
+                                <td>2026-03-05</td>
+                            </tr>
+                            <tr>
+                                <td><a class="table-title-link">資訊系統維護公告：3/20 停機通知</a></td>
+                                <td>資訊部</td>
+                                <td>陳建宏</td>
+                                <td>2026-03-01</td>
+                            </tr>
+                            <tr>
+                                <td><a class="table-title-link">2026年Q1財務報告已發佈</a></td>
+                                <td>財務部</td>
+                                <td>張雅婷</td>
+                                <td>2026-02-28</td>
+                            </tr>
+                            <tr>
+                                <td><a class="table-title-link">集團業務目標達成獎勵辦法更新</a></td>
+                                <td>業務部</td>
+                                <td>黃俊傑</td>
+                                <td>2026-02-15</td>
+                            </tr>
+                            <tr>
+                                <td><a class="table-title-link">春節假期公告及注意事項</a></td>
+                                <td>總部</td>
+                                <td>王志明</td>
+                                <td>2026-01-20</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div><!-- /page-group-announce -->
+
+            <!-- ===== 集團行事曆 ===== -->
+            <div id="page-group-calendar" class="page">
+
+                <div class="breadcrumb">全球資訊 / <span>集團行事曆</span></div>
+
+                <div class="cal-panel">
+                    <div class="cal-toolbar">
+                        <div class="cal-month-nav">
+                            <button class="cal-nav-btn" onclick="calNav(-1)"><i class="fas fa-chevron-left"></i></button>
+                            <div class="cal-month-title" id="cal-month-title"></div>
+                            <button class="cal-nav-btn" onclick="calNav(1)"><i class="fas fa-chevron-right"></i></button>
+                            <button class="cal-today-btn" id="cal-today-btn" onclick="calGoToday()">本週</button>
+                            <div class="cal-view-switcher">
+                                <button class="cal-view-btn" onclick="calSetView('month')">月</button>
+                                <button class="cal-view-btn active" onclick="calSetView('week')">週</button>
+                                <button class="cal-view-btn" onclick="calSetView('day')">日</button>
+                            </div>
+                        </div>
+                        <div class="cal-group-filters">
+                            <label class="cal-filter-tag" style="--clr:#e4a820;">
+                                <input type="checkbox" class="chk-group" value="group" checked onchange="calRender()">
+                                <span>集團</span>
+                            </label>
+                            <label class="cal-filter-tag" style="--clr:#3fb0ff;">
+                                <input type="checkbox" class="chk-group" value="taipei" checked onchange="calRender()">
+                                <span>台北分公司</span>
+                            </label>
+                            <label class="cal-filter-tag" style="--clr:#4caf50;">
+                                <input type="checkbox" class="chk-group" value="germany" checked onchange="calRender()">
+                                <span>德國分公司</span>
+                            </label>
+                            <label class="cal-filter-tag" style="--clr:#ff7043;">
+                                <input type="checkbox" class="chk-group" value="india" checked onchange="calRender()">
+                                <span>印度分公司</span>
+                            </label>
+                            <label class="cal-filter-tag" style="--clr:#9c27b0;">
+                                <input type="checkbox" class="chk-group" value="usa" checked onchange="calRender()">
+                                <span>美國分公司</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="cal-grid" id="cal-grid"></div>
+                </div>
+
+            </div><!-- /page-group-calendar -->
+
+            <!-- ===== 通訊錄 ===== -->
+            <div id="page-contact" class="page">
+
+                <div class="breadcrumb">全球資訊 / <span>通訊錄</span></div>
+
+                <!-- 頁簽 -->
+                <div class="ct-tabs">
+                    <div class="ct-tab active" data-tab="taipei" onclick="switchContactTab('taipei')">台北分公司通訊錄</div>
+                    <div class="ct-tab" data-tab="global" onclick="switchContactTab('global')">全球通訊錄</div>
+                </div>
+
+                <!-- 查詢區 -->
+                <div class="search-panel" style="border-radius:0 6px 6px 6px;">
+                    <div class="search-panel-title"><i class="fas fa-search" style="margin-right:8px;color:#3fb0ff;"></i>查詢條件</div>
+                    <div class="contact-search-grid">
+                        <div class="search-field" id="ct-company-field">
+                            <label>分公司</label>
+                            <select id="ct-company">
+                                <option value="">全部</option>
+                                <option value="台灣總部">台灣總部</option>
+                                <option value="日本分公司">日本分公司</option>
+                                <option value="美國分公司">美國分公司</option>
+                                <option value="歐洲分公司">歐洲分公司</option>
+                            </select>
+                        </div>
+                        <div class="search-field">
+                            <label>姓名</label>
+                            <input type="text" id="ct-name" placeholder="請輸入姓名">
+                        </div>
+                        <div class="search-field">
+                            <label>員工編號</label>
+                            <input type="text" id="ct-empno" placeholder="請輸入員工編號">
+                        </div>
+                        <div class="search-field">
+                            <label>部門</label>
+                            <select id="ct-dept">
+                                <option value="">全部</option>
+                                <option value="總經室">總經室</option>
+                                <option value="人事部">人事部</option>
+                                <option value="資訊部">資訊部</option>
+                                <option value="財務部">財務部</option>
+                                <option value="業務部">業務部</option>
+                                <option value="行銀部">行銀部</option>
+                            </select>
+                        </div>
+                        <div class="search-field">
+                            <label>職稱</label>
+                            <input type="text" id="ct-title" placeholder="請輸入職稱">
+                        </div>
+                        <div class="contact-search-actions">
+                            <button class="btn-search" onclick="searchContact()"><i class="fas fa-search"></i> 查詢</button>
+                            <button class="btn-reset" onclick="resetContact()">重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 列表區 -->
+                <div class="list-panel">
+                    <div class="list-panel-header">
+                        <span class="list-panel-title"><i class="fas fa-address-card" style="margin-right:8px;color:#3fb0ff;"></i>員工列表</span>
+                        <span class="list-count" id="ct-count"></span>
+                    </div>
+                    <div class="contact-table-wrap">
+                        <table class="contact-table">
+                            <thead>
+                                <tr>
+                                    <th>項次</th>
+                                    <th>員工編號</th>
+                                    <th>姓名</th>
+                                    <th>性別</th>
+                                    <th id="ct-th-company">分公司</th>
+                                    <th>部門</th>
+                                    <th>職稱</th>
+                                    <th>電子信筱</th>
+                                    <th>公司電話</th>
+                                    <th>分機</th>
+                                    <th>手機</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ct-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div><!-- /page-contact -->
+
+        </main>
+    </div>
+
+    <script>
+        function toggleSubmenu(id) {
+            const submenu = document.getElementById(id);
+            const arrowId = 'arrow-' + id.replace('submenu-', '');
+            const arrow = document.getElementById(arrowId);
+            const isOpen = submenu.classList.toggle('open');
+            if (arrow) arrow.classList.toggle('open', isOpen);
+        }
+
+        function showPage(pageId, clickedEl) {
+            // 切換頁面顯示
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            // 清除所有 active 樣式
+            document.querySelectorAll('.menu-item, .submenu-item').forEach(el => el.classList.remove('active'));
+            if (clickedEl) clickedEl.classList.add('active');
+            // 頁面別初始化
+            if (pageId === 'page-contact') switchContactTab('taipei');
+            if (pageId === 'page-group-calendar') calRender();
+        }
+
+        // 集團公告查詢
+        const allRows = [
+            { title: '2026年度集團員工旅遊方案公告', unit: '總部', publisher: '王志明', date: '2026-03-10' },
+            { title: '集團人事升遷公告（Q1）', unit: '人事部', publisher: '林美玲', date: '2026-03-05' },
+            { title: '資訊系統維護公告：3/20 停機通知', unit: '資訊部', publisher: '陳建宏', date: '2026-03-01' },
+            { title: '2026年Q1財務報告已發佈', unit: '財務部', publisher: '張雅婷', date: '2026-02-28' },
+            { title: '集團業務目標達成獎勵辦法更新', unit: '業務部', publisher: '黃俊傑', date: '2026-02-15' },
+            { title: '春節假期公告及注意事項', unit: '總部', publisher: '王志明', date: '2026-01-20' },
+        ];
+
+        function renderTable(rows) {
+            const tbody = document.getElementById('announce-tbody');
+            document.getElementById('list-count').textContent = '共 ' + rows.length + ' 筆';
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="no-data"><i class="fas fa-inbox" style="font-size:24px;display:block;margin-bottom:8px;"></i>無符合條件的公告</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map(r =>
+                `<tr><td><a class="table-title-link">${r.title}</a></td><td>${r.unit}</td><td>${r.publisher}</td><td>${r.date}</td></tr>`
+            ).join('');
+        }
+
+        function searchAnnounce() {
+            const kw = document.getElementById('q-keyword').value.trim().toLowerCase();
+            const unit = document.getElementById('q-unit').value;
+            const filtered = allRows.filter(r =>
+                (!kw || r.title.toLowerCase().includes(kw)) &&
+                (!unit || r.unit === unit)
+            );
+            renderTable(filtered);
+        }
+
+        function resetSearch() {
+            document.getElementById('q-keyword').value = '';
+            document.getElementById('q-unit').value = '';
+            renderTable(allRows);
+        }
+
+        // ===== 集團行事曆 =====
+        const calEvents = [
+            // ── 集團 ──
+            { date: '2026-03-16', time: '14:00', title: 'CEO 線上 Townhall',         sub: 'Global Link',    group: 'group' },
+            { date: '2026-03-18', time: '全天',   title: '全球 IT 系統升級與維護作業',  sub: '',               group: 'group' },
+            { date: '2026-03-20', time: '15:00', title: '集團 Q2 財報發佈會',           sub: '',               group: 'group' },
+            { date: '2026-03-24', time: '14:00', title: '集團新品發表會',               sub: 'Global Stream',  group: 'group' },
+            { date: '2026-03-27', time: '11:00', title: '集團法說會',                   sub: 'Global Link',    group: 'group' },
+            // ── 台北分公司 ──
+            { date: '2026-03-16', time: '09:30', title: '業務部週會',   sub: '會議室 A', group: 'taipei' },
+            { date: '2026-03-17', time: '10:00', title: '專案 Kick-off', sub: '',         group: 'taipei' },
+            { date: '2026-03-18', time: '16:00', title: '內部考核',       sub: '',         group: 'taipei' },
+            { date: '2026-03-20', time: '18:00', title: '部門聚餐',       sub: '',         group: 'taipei' },
+            { date: '2026-03-23', time: '09:00', title: '週一晨會',       sub: '會議室 B', group: 'taipei' },
+            { date: '2026-03-25', time: '10:30', title: '跨部門協調會',   sub: '',         group: 'taipei' },
+            { date: '2026-03-26', time: '15:00', title: '年度盤點作業',   sub: '',         group: 'taipei' },
+            // ── 德國分公司 ──
+            { date: '2026-03-17', time: '15:00', title: '歐洲季度業績回顧',   sub: 'Video Call',    group: 'germany' },
+            { date: '2026-03-19', time: '09:00', title: '德國研發部門週會',   sub: '柏林辦公室',     group: 'germany' },
+            { date: '2026-03-24', time: '16:00', title: '德國法規遵循會議',   sub: 'Frankfurt HQ',  group: 'germany' },
+            // ── 印度分公司 ──
+            { date: '2026-03-18', time: '11:00', title: 'India Product Review', sub: 'Bangalore HQ', group: 'india' },
+            { date: '2026-03-20', time: '10:00', title: '技術支援月會',          sub: '',             group: 'india' },
+            { date: '2026-03-25', time: '13:00', title: '印度業務拓展討論',      sub: 'Mumbai Office',group: 'india' },
+            // ── 美國分公司 ──
+            { date: '2026-03-16', time: '22:00', title: 'US Sales Kickoff',   sub: 'New York',    group: 'usa' },
+            { date: '2026-03-19', time: '20:00', title: '北美市場策略會議',    sub: 'Video Link',  group: 'usa' },
+            { date: '2026-03-26', time: '21:00', title: 'US Q1 Recap',        sub: 'Chicago HQ',  group: 'usa' },
+        ];
+
+        let calView = 'week';
+        let calAnchor = getMonday(new Date());
+
+        function getMonday(d) {
+            const date = new Date(d);
+            const day = date.getDay();
+            const diff = day === 0 ? -6 : 1 - day;
+            date.setDate(date.getDate() + diff);
+            date.setHours(0, 0, 0, 0);
+            return date;
+        }
+
+        function toDateStr(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${dd}`;
+        }
+
+        function calSetView(view) {
+            calView = view;
+            if (view === 'week')  calAnchor = getMonday(calAnchor);
+            if (view === 'month') calAnchor = new Date(calAnchor.getFullYear(), calAnchor.getMonth(), 1);
+            document.querySelectorAll('.cal-view-btn').forEach(btn =>
+                btn.classList.toggle('active', btn.textContent === {month:'月',week:'週',day:'日'}[view])
+            );
+            const todayLabels = { month: '本月', week: '本週', day: '今天' };
+            document.getElementById('cal-today-btn').textContent = todayLabels[view];
+            calRender();
+        }
+
+        function calNav(dir) {
+            calAnchor = new Date(calAnchor);
+            if (calView === 'day')   calAnchor.setDate(calAnchor.getDate() + dir);
+            else if (calView === 'week') calAnchor.setDate(calAnchor.getDate() + dir * 7);
+            else calAnchor = new Date(calAnchor.getFullYear(), calAnchor.getMonth() + dir, 1);
+            calRender();
+        }
+
+        function calGoToday() {
+            const today = new Date(); today.setHours(0,0,0,0);
+            if (calView === 'week')  calAnchor = getMonday(today);
+            else if (calView === 'month') calAnchor = new Date(today.getFullYear(), today.getMonth(), 1);
+            else calAnchor = today;
+            calRender();
+        }
+
+        function calRender() {
+            const checkedGroups = Array.from(document.querySelectorAll('.chk-group:checked')).map(el => el.value);
+            if (calView === 'month') calRenderMonth(checkedGroups);
+            else if (calView === 'day') calRenderDay(checkedGroups);
+            else calRenderWeek(checkedGroups);
+        }
+
+        function calRenderWeek(checkedGroups) {
+            const grid = document.getElementById('cal-grid');
+            grid.className = 'cal-grid';
+            const weekStart = getMonday(calAnchor);
+            const weekDays = ['一','二','三','四','五'];
+            const todayStr = toDateStr(new Date());
+            const m = weekStart.getMonth() + 1, y = weekStart.getFullYear();
+            document.getElementById('cal-month-title').textContent = `${y} 年 ${m} 月`;
+            const days = [];
+            for (let i = 0; i < 5; i++) {
+                const d = new Date(weekStart); d.setDate(d.getDate() + i); days.push(d);
+            }
+            let html = days.map((d, i) => {
+                const isToday = toDateStr(d) === todayStr;
+                return `<div class="cal-day-header${isToday ? ' today' : ''}">週${weekDays[i]} ${d.getDate()}</div>`;
+            }).join('');
+            days.forEach(d => {
+                const ds = toDateStr(d);
+                const evs = calEvents.filter(e => e.date === ds && checkedGroups.includes(e.group));
+                const evHTML = evs.map(e => `
+                    <div class="cal-event ${e.group}">
+                        <div class="cal-event-time">${e.time}</div>
+                        <div class="cal-event-title">${e.title}</div>
+                        ${e.sub ? `<div class="cal-event-sub">${e.sub}</div>` : ''}
+                    </div>`).join('');
+                html += `<div class="cal-day-col">${evHTML}</div>`;
+            });
+            grid.innerHTML = html;
+        }
+
+        function calRenderMonth(checkedGroups) {
+            const grid = document.getElementById('cal-grid');
+            grid.className = 'cal-grid view-month';
+            const y = calAnchor.getFullYear(), m = calAnchor.getMonth();
+            document.getElementById('cal-month-title').textContent = `${y} 年 ${m + 1} 月`;
+            const todayStr = toDateStr(new Date());
+            const firstDay = new Date(y, m, 1);
+            const lastDay  = new Date(y, m + 1, 0);
+            const startDate = getMonday(firstDay);
+            const endMonday = getMonday(lastDay);
+            const endDate   = new Date(endMonday); endDate.setDate(endDate.getDate() + 6);
+            const headers = ['週一','週二','週三','週四','週五','週六','週日'];
+            let html = headers.map(h => `<div class="cal-day-header">${h}</div>`).join('');
+            const cur = new Date(startDate);
+            while (cur <= endDate) {
+                const ds = toDateStr(cur);
+                const inMonth = cur.getMonth() === m;
+                const isToday = ds === todayStr;
+                const evs = calEvents.filter(e => e.date === ds && checkedGroups.includes(e.group));
+                const max = 3, extra = evs.length - max;
+                let evHTML = evs.slice(0, max).map(e =>
+                    `<div class="cal-month-event ${e.group}">${e.time !== '全天' ? e.time + ' ' : ''}${e.title}</div>`
+                ).join('');
+                if (extra > 0) evHTML += `<div style="font-size:11px;color:#909399;padding:1px 4px;">+${extra} 更多</div>`;
+                html += `<div class="cal-month-cell${inMonth ? '' : ' other-month'}">
+                    <div class="cal-month-date${isToday ? ' today-date' : ''}${!inMonth ? ' gray-date' : ''}">${cur.getDate()}</div>
+                    ${evHTML}
+                </div>`;
+                cur.setDate(cur.getDate() + 1);
+            }
+            grid.innerHTML = html;
+        }
+
+        function calRenderDay(checkedGroups) {
+            const grid = document.getElementById('cal-grid');
+            grid.className = 'cal-grid view-day';
+            const ds = toDateStr(calAnchor);
+            const todayStr = toDateStr(new Date());
+            const isToday = ds === todayStr;
+            const wdNames = ['日','一','二','三','四','五','六'];
+            const wd = wdNames[calAnchor.getDay()];
+            document.getElementById('cal-month-title').textContent =
+                `${calAnchor.getFullYear()} 年 ${calAnchor.getMonth() + 1} 月`;
+            const dayEvs = calEvents.filter(e => e.date === ds && checkedGroups.includes(e.group));
+            let html = `<div class="cal-day-view-header${isToday ? ' today-header' : ''}">
+                週${wd}　${calAnchor.getMonth() + 1} 月 ${calAnchor.getDate()} 日${isToday ? '（今天）' : ''}
+            </div>`;
+            for (let h = 0; h < 24; h++) {
+                const label = String(h).padStart(2, '0') + ':00';
+                const hEvs = dayEvs.filter(e => {
+                    if (e.time === '全天') return h === 0;
+                    return e.time.startsWith(String(h).padStart(2, '0') + ':');
+                });
+                const evHTML = hEvs.map(e => `
+                    <div class="cal-day-event ${e.group}">
+                        <strong>${e.time === '全天' ? '全天' : e.time}</strong>
+                        　${e.title}${e.sub ? `<span style="opacity:.65;margin-left:8px;">${e.sub}</span>` : ''}
+                    </div>`).join('');
+                html += `<div class="cal-hour-row">
+                    <div class="cal-hour-label">${label}</div>
+                    <div class="cal-hour-events">${evHTML}</div>
+                </div>`;
+            }
+            grid.innerHTML = `<div class="cal-day-view">${html}</div>`;
+        }
+
+        // 初始化行事曆
+        calRender();
+
+        // ===== 通訊錄 =====
+        const allContacts = [
+            { no:'A001', name:'王志明', gender:'male',   company:'台灣總部', dept:'總經室', title:'總經理',     email:'wangzm@jointime.com',    tel:'02-2345-6789', ext:'101', mobile:'0912-345-678' },
+            { no:'A002', name:'林美玲', gender:'female', company:'台灣總部', dept:'人事部', title:'人事主管',     email:'linml@jointime.com',     tel:'02-2345-6789', ext:'201', mobile:'0922-111-222' },
+            { no:'A003', name:'陳建宏', gender:'male',   company:'台灣總部', dept:'資訊部', title:'資深工程師',   email:'chenjh@jointime.com',    tel:'02-2345-6789', ext:'301', mobile:'0933-222-333' },
+            { no:'A004', name:'張雅婷', gender:'female', company:'台灣總部', dept:'財務部', title:'財務經理',     email:'changyt@jointime.com',   tel:'02-2345-6789', ext:'401', mobile:'0955-333-444' },
+            { no:'A005', name:'黃俊傑', gender:'male',   company:'台灣總部', dept:'業務部', title:'業務經理',     email:'huangjj@jointime.com',   tel:'02-2345-6789', ext:'501', mobile:'0966-444-555' },
+            { no:'B001', name:'山田洋平', gender:'male',   company:'日本分公司', dept:'行銀部', title:'行銀負責人',   email:'yamadayh@jointime.jp',   tel:'+81-3-1234-5678', ext:'102', mobile:'+81-90-1234-5678' },
+            { no:'B002', name:'佐藤花子', gender:'female', company:'日本分公司', dept:'人事部', title:'HR 專員',       email:'satohk@jointime.jp',     tel:'+81-3-1234-5678', ext:'203', mobile:'+81-90-2345-6789' },
+            { no:'B003', name:'鈴木健太', gender:'male',   company:'日本分公司', dept:'資訊部', title:'系統工程師',   email:'suzukikt@jointime.jp',   tel:'+81-3-1234-5678', ext:'302', mobile:'+81-90-3456-7890' },
+            { no:'C001', name:'Michael Chen',  gender:'male',   company:'美國分公司', dept:'業務部', title:'Sales Manager',   email:'mchen@jointime.us',      tel:'+1-212-555-0100', ext:'501', mobile:'+1-917-555-0101' },
+            { no:'C002', name:'Emily Wang',    gender:'female', company:'美國分公司', dept:'財務部', title:'Finance Analyst', email:'ewang@jointime.us',      tel:'+1-212-555-0100', ext:'402', mobile:'+1-917-555-0202' },
+            { no:'D001', name:'Thomas Müller', gender:'male',   company:'歐洲分公司', dept:'總經室', title:'Regional Director', email:'tmuller@jointime.eu',   tel:'+49-30-1234-5678', ext:'101', mobile:'+49-151-1234-5678' },
+            { no:'D002', name:'Sophie Martin', gender:'female', company:'歐洲分公司', dept:'行銀部', title:'Marketing Lead',  email:'smartin@jointime.eu',    tel:'+49-30-1234-5678', ext:'601', mobile:'+49-151-2345-6789' },
+        ];
+
+        function renderContact(rows) {
+            const tbody = document.getElementById('ct-tbody');
+            const showCompany = currentContactTab === 'global';
+            const colSpan = showCompany ? 11 : 10;
+            document.getElementById('ct-count').textContent = '共 ' + rows.length + ' 筆';
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="no-data"><i class="fas fa-user-slash" style="font-size:22px;display:block;margin-bottom:8px;"></i>無符合條件的員工</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map((r, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${r.no}</td>
+                    <td><strong>${r.name}</strong></td>
+                    <td><span class="gender-tag ${r.gender}">${r.gender === 'male' ? '男' : '女'}</span></td>
+                    ${showCompany ? `<td>${r.company}</td>` : ''}
+                    <td>${r.dept}</td>
+                    <td>${r.title}</td>
+                    <td><a class="contact-email" href="mailto:${r.email}">${r.email}</a></td>
+                    <td>${r.tel}</td>
+                    <td>${r.ext}</td>
+                    <td>${r.mobile}</td>
+                </tr>`).join('');
+        }
+
+        let currentContactTab = 'taipei';
+
+        function getContactBase() {
+            if (currentContactTab === 'taipei') return allContacts.filter(r => r.company === '台灣總部');
+            return allContacts;
+        }
+
+        function switchContactTab(tab) {
+            currentContactTab = tab;
+            document.querySelectorAll('.ct-tab').forEach(el =>
+                el.classList.toggle('active', el.dataset.tab === tab)
+            );
+            // 全球通訊錄才顯示分公司篩選欄及表格欄位
+            const companyField = document.getElementById('ct-company-field');
+            if (companyField) companyField.style.display = tab === 'global' ? '' : 'none';
+            const thCompany = document.getElementById('ct-th-company');
+            if (thCompany) thCompany.style.display = tab === 'global' ? '' : 'none';
+            resetContact();
+        }
+
+        function searchContact() {
+            const company = document.getElementById('ct-company').value;
+            const name    = document.getElementById('ct-name').value.trim().toLowerCase();
+            const empno   = document.getElementById('ct-empno').value.trim().toLowerCase();
+            const dept    = document.getElementById('ct-dept').value;
+            const title   = document.getElementById('ct-title').value.trim().toLowerCase();
+            const result  = getContactBase().filter(r =>
+                (!company || r.company === company) &&
+                (!name    || r.name.toLowerCase().includes(name)) &&
+                (!empno   || r.no.toLowerCase().includes(empno)) &&
+                (!dept    || r.dept === dept) &&
+                (!title   || r.title.toLowerCase().includes(title))
+            );
+            renderContact(result);
+        }
+
+        function resetContact() {
+            ['ct-company','ct-dept'].forEach(id => document.getElementById(id).value = '');
+            ['ct-name','ct-empno','ct-title'].forEach(id => document.getElementById(id).value = '');
+            renderContact(getContactBase());
+        }
+
+        // 頁面顯示時自動載入列表
+        // 已內建於 showPage 中處理
+    </script>
+</body>
+</html>
